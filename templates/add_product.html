@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}List New Item - Re:Sale{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <h2><i class="bi bi-plus-circle text-primary"></i> List New Item</h2>
+                        <p class="text-muted">Add your item to the marketplace</p>
+                    </div>
+                    
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Product Title</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-tag"></i></span>
+                                <input type="text" class="form-control" id="title" name="title" required 
+                                       placeholder="e.g., Engineering Mathematics Textbook">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Description</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-text-paragraph"></i></span>
+                                <textarea class="form-control" id="description" name="description" rows="3" required 
+                                          placeholder="Brief description of the item..."></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="category" class="form-label">Category</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-grid"></i></span>
+                                    <select class="form-select" id="category" name="category" required>
+                                        <option value="">Select Category</option>
+                                        <option value="books">Books</option>
+                                        <option value="lab-coats">Lab Coats</option>
+                                        <option value="electronics">Electronics</option>
+                                        <option value="stationery">Stationery</option>
+                                        <option value="instruments">Instruments</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="condition" class="form-label">Condition</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-star"></i></span>
+                                    <select class="form-select" id="condition" name="condition" required>
+                                        <option value="">Select Condition</option>
+                                        <option value="new">New</option>
+                                        <option value="like-new">Like New</option>
+                                        <option value="good">Good</option>
+                                        <option value="fair">Fair</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="price" class="form-label">Price (₹)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-currency-rupee"></i></span>
+                                <input type="number" class="form-control" id="price" name="price" step="0.01" min="0" required 
+                                       placeholder="0.00">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="image" class="form-label">Product Image</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-image"></i></span>
+                                <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                            </div>
+                            <div class="form-text">Upload a clear image of your item (optional)</div>
+                        </div>
+                        
+                        <!-- Image Preview -->
+                        <div class="mb-3" id="imagePreview" style="display: none;">
+                            <label class="form-label">Image Preview</label>
+                            <div class="text-center">
+                                <img id="previewImg" src="" alt="Preview" class="img-thumbnail" style="max-height: 200px;">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title"><i class="bi bi-info-circle"></i> Seller Information</h6>
+                                    <p class="card-text mb-1"><strong>Name:</strong> {{ current_user.name }}</p>
+                                    <p class="card-text mb-1"><strong>Email:</strong> {{ current_user.email }}</p>
+                                    <p class="card-text mb-0"><strong>Course:</strong> {{ current_user.course }} ({{ current_user.year }})</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I confirm that the information provided is accurate and I agree to the marketplace terms
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 mb-3">
+                            <i class="bi bi-plus-circle"></i> List Item
+                        </button>
+                    </form>
+                    
+                    <div class="text-center">
+                        <a href="{{ url_for('index') }}" class="text-decoration-none">
+                            <i class="bi bi-arrow-left"></i> Back to Marketplace
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Image preview functionality
+    document.getElementById('image').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('previewImg').src = e.target.result;
+                document.getElementById('imagePreview').style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        } else {
+            document.getElementById('imagePreview').style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}

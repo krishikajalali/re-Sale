@@ -1,0 +1,461 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Re:Sale{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="hero-section text-white p-5 rounded-3 shadow">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="display-4 fw-bold mb-3 text-white">Welcome to Re:Sale</h1>
+                        <p class="lead mb-4 text-white">Your trusted college marketplace for buying and selling books, lab coats, electronics, and more!</p>
+                        {% if not current_user.is_authenticated %}
+                            <div>
+                                <a href="{{ url_for('register') }}" class="btn btn-light btn-lg me-3">
+                                    <i class="bi bi-person-plus"></i> Join Now
+                                </a>
+                                <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
+                                    <i class="bi bi-box-arrow-in-right"></i> Sign In
+                                </a>
+                            </div>
+                        {% else %}
+                            <a href="{{ url_for('add_product') }}" class="btn btn-light btn-lg">
+                                <i class="bi bi-plus-circle"></i> Start Selling
+                            </a>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <i class="bi bi-shop display-1 text-white opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stats Section -->
+    <div class="row mb-5">
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-people-fill text-primary display-4 mb-3"></i>
+                    <h5>Trusted Community</h5>
+                    <p class="text-muted">Buy and sell within your college community</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-shield-check text-success display-4 mb-3"></i>
+                    <h5>Safe & Secure</h5>
+                    <p class="text-muted">College email verification for all users</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-currency-rupee text-warning display-4 mb-3"></i>
+                    <h5>Best Prices</h5>
+                    <p class="text-muted">Get the best deals from fellow students</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Filter Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title mb-0"><i class="bi bi-funnel"></i> Filter Products</h5>
+                        <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
+                            <i class="bi bi-chevron-down"></i> Toggle Filters
+                        </button>
+                    </div>
+                    <div class="collapse show" id="filterCollapse">
+                        <form method="GET" action="{{ url_for('index') }}">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label small text-muted">Category</label>
+                                    <select class="form-select form-select-sm" name="category">
+                                        <option value="">All Categories</option>
+                                        <option value="books">Books</option>
+                                        <option value="lab-coats">Lab Coats</option>
+                                        <option value="electronics">Electronics</option>
+                                        <option value="stationery">Stationery</option>
+                                        <option value="instruments">Instruments</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small text-muted">Condition</label>
+                                    <select class="form-select form-select-sm" name="condition">
+                                        <option value="">All Conditions</option>
+                                        <option value="new">New</option>
+                                        <option value="like-new">Like New</option>
+                                        <option value="good">Good</option>
+                                        <option value="fair">Fair</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small text-muted">Sort By</label>
+                                    <select class="form-select form-select-sm" name="sort">
+                                        <option value="newest">Newest First</option>
+                                        <option value="oldest">Oldest First</option>
+                                        <option value="price-low">Price: Low to High</option>
+                                        <option value="price-high">Price: High to Low</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small text-muted">&nbsp;</label>
+                                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                                        <i class="bi bi-search"></i> Apply Filters
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Products Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-grid-3x3-gap"></i> Available Products</h2>
+                <span class="badge bg-primary fs-6">{{ products|length }} items</span>
+            </div>
+        </div>
+    </div>
+    
+    {% if products %}
+        <div class="row">
+            {% for product in products %}
+                <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                    <div class="card product-card h-100 border-0 shadow-sm">
+                        <div class="position-relative">
+                            {% if product.image_path %}
+                                <img src="{{ url_for('static', filename=product.image_path) }}" 
+                                     class="card-img-top product-image" alt="{{ product.title }}">
+                            {% else %}
+                                <div class="card-img-top bg-gradient-light d-flex align-items-center justify-content-center product-image">
+                                    <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                                </div>
+                            {% endif %}
+                            <div class="position-absolute top-0 end-0 m-2">
+                                <span class="badge bg-white text-dark shadow-sm">{{ product.condition.title() }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="card-body d-flex flex-column">
+                            <div class="mb-2">
+                                <span class="badge category-badge">
+                                    {{ product.category.replace('-', ' ').title() }}
+                                </span>
+                            </div>
+                            
+                            <h5 class="card-title text-truncate" title="{{ product.title }}">{{ product.title }}</h5>
+                            <p class="card-text text-muted small flex-grow-1">{{ product.description[:80] }}{% if product.description|length > 80 %}...{% endif %}</p>
+                            
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h4 class="text-primary mb-0 fw-bold">₹{{ "%.0f"|format(product.price) }}</h4>
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock"></i> {{ product.created_at.strftime('%b %d') }}
+                                    </small>
+                                </div>
+                                
+                                <div class="seller-info mb-3 p-2 bg-light rounded">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-person-circle text-primary me-2"></i>
+                                        <div>
+                                            <small class="fw-semibold">{{ product.seller.name }}</small><br>
+                                            <small class="text-muted">{{ product.seller.course }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <button class="btn btn-primary w-100 contact-seller-btn" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#sellerModal"
+                                        data-seller-id="{{ product.seller.student_id }}"
+                                        data-seller-name="{{ product.seller.name }}"
+                                        data-seller-email="{{ product.seller.email }}"
+                                        data-seller-phone="{{ product.seller.phone_number }}"
+                                        data-seller-course="{{ product.seller.course }}"
+                                        data-seller-year="{{ product.seller.year }}"
+                                        data-seller-department="{{ product.seller.department }}"
+                                        data-product-id="{{ product.product_id }}"
+                                        data-product-title="{{ product.title }}"
+                                        data-product-price="{{ product.price }}">
+                                    <i class="bi bi-chat-dots"></i> Contact Seller
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <div class="empty-state">
+                        <i class="bi bi-box-seam text-muted display-1 mb-4"></i>
+                        <h3 class="text-muted mb-3">No products available</h3>
+                        <p class="text-muted mb-4">Be the first to list an item in the marketplace!</p>
+                        {% if current_user.is_authenticated %}
+                            <a href="{{ url_for('add_product') }}" class="btn btn-primary btn-lg">
+                                <i class="bi bi-plus-circle"></i> List Your First Item
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+                                <i class="bi bi-person-plus"></i> Join to Start Selling
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Seller Details Modal -->
+<div class="modal fade" id="sellerModal" tabindex="-1" aria-labelledby="sellerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="sellerModalLabel">
+                    <i class="bi bi-person-circle"></i> Seller Details
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-4">
+                    <i class="bi bi-person-circle text-primary display-4"></i>
+                    <h4 class="mt-2" id="modalSellerName"></h4>
+                </div>
+                
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6 class="card-title text-primary">
+                                    <i class="bi bi-bag"></i> Product Information
+                                </h6>
+                                <p class="mb-1"><strong>Item:</strong> <span id="modalProductTitle"></span></p>
+                                <p class="mb-0"><strong>Price:</strong> ₹<span id="modalProductPrice"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="info-item">
+                            <i class="bi bi-envelope text-primary me-2"></i>
+                            <div>
+                                <small class="text-muted">Email</small>
+                                <p class="mb-0 fw-semibold" id="modalSellerEmail"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="info-item">
+                            <i class="bi bi-telephone text-success me-2"></i>
+                            <div>
+                                <small class="text-muted">Phone</small>
+                                <p class="mb-0 fw-semibold" id="modalSellerPhone"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="info-item">
+                            <i class="bi bi-book text-primary me-2"></i>
+                            <div>
+                                <small class="text-muted">Course</small>
+                                <p class="mb-0 fw-semibold" id="modalSellerCourse"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="info-item">
+                            <i class="bi bi-calendar text-primary me-2"></i>
+                            <div>
+                                <small class="text-muted">Year</small>
+                                <p class="mb-0 fw-semibold" id="modalSellerYear"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="info-item">
+                            <i class="bi bi-building text-primary me-2"></i>
+                            <div>
+                                <small class="text-muted">Department</small>
+                                <p class="mb-0 fw-semibold" id="modalSellerDepartment"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle"></i> Close
+                </button>
+                {% if current_user.is_authenticated %}
+                    <button type="button" class="btn btn-success me-2" id="sendNotificationBtn">
+                        <i class="bi bi-bell"></i> Send Interest Notification
+                    </button>
+                {% endif %}
+                <a href="#" class="btn btn-success me-2" id="whatsappSellerBtn" target="_blank">
+                    <i class="bi bi-whatsapp"></i> WhatsApp
+                </a>
+                <a href="#" class="btn btn-primary" id="emailSellerBtn">
+                    <i class="bi bi-envelope"></i> Email
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Handle seller modal data and notification sending
+    document.addEventListener('DOMContentLoaded', function() {
+        const sellerModal = document.getElementById('sellerModal');
+        const contactButtons = document.querySelectorAll('.contact-seller-btn');
+        let currentSellerData = {};
+        
+        contactButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const sellerId = this.getAttribute('data-seller-id');
+                const sellerName = this.getAttribute('data-seller-name');
+                const sellerEmail = this.getAttribute('data-seller-email');
+                const sellerPhone = this.getAttribute('data-seller-phone');
+                const sellerCourse = this.getAttribute('data-seller-course');
+                const sellerYear = this.getAttribute('data-seller-year');
+                const sellerDepartment = this.getAttribute('data-seller-department');
+                const productId = this.getAttribute('data-product-id');
+                const productTitle = this.getAttribute('data-product-title');
+                const productPrice = this.getAttribute('data-product-price');
+                
+                // Store current seller data
+                currentSellerData = {
+                    sellerId: sellerId,
+                    sellerName: sellerName,
+                    sellerEmail: sellerEmail,
+                    sellerPhone: sellerPhone,
+                    productId: productId,
+                    productTitle: productTitle,
+                    productPrice: productPrice
+                };
+                
+                // Update modal content
+                document.getElementById('modalSellerName').textContent = sellerName;
+                document.getElementById('modalSellerEmail').textContent = sellerEmail;
+                document.getElementById('modalSellerPhone').textContent = sellerPhone;
+                document.getElementById('modalSellerCourse').textContent = sellerCourse;
+                document.getElementById('modalSellerYear').textContent = sellerYear;
+                document.getElementById('modalSellerDepartment').textContent = sellerDepartment;
+                document.getElementById('modalProductTitle').textContent = productTitle;
+                document.getElementById('modalProductPrice').textContent = parseFloat(productPrice).toFixed(0);
+                
+                // Update email link
+                const emailBtn = document.getElementById('emailSellerBtn');
+                const subject = encodeURIComponent(`Interested in: ${productTitle}`);
+                const body = encodeURIComponent(`Hi ${sellerName},\n\nI'm interested in your ${productTitle} listed for ₹${parseFloat(productPrice).toFixed(0)}.\n\nPlease let me know if it's still available.\n\nThanks!`);
+                emailBtn.href = `mailto:${sellerEmail}?subject=${subject}&body=${body}`;
+                
+                // Update WhatsApp link
+                const whatsappBtn = document.getElementById('whatsappSellerBtn');
+                const whatsappMessage = encodeURIComponent(`Hi ${sellerName}! I'm interested in your ${productTitle} listed for ₹${parseFloat(productPrice).toFixed(0)} on Re:Sale. Is it still available?`);
+                whatsappBtn.href = `https://wa.me/${sellerPhone.replace(/\D/g, '')}?text=${whatsappMessage}`;
+            });
+        });
+        
+        // Handle notification sending
+        {% if current_user.is_authenticated %}
+        const sendNotificationBtn = document.getElementById('sendNotificationBtn');
+        if (sendNotificationBtn) {
+            sendNotificationBtn.addEventListener('click', function() {
+                if (!currentSellerData.sellerId) {
+                    alert('Error: Seller information not found');
+                    return;
+                }
+                
+                // Check if trying to send notification to self
+                {% if current_user.is_authenticated %}
+                if (currentSellerData.sellerId == '{{ current_user.student_id }}') {
+                    alert('You cannot send a notification to yourself!');
+                    return;
+                }
+                {% endif %}
+                
+                const message = `{{ current_user.name }} is interested in your item "${currentSellerData.productTitle}" listed for ₹${parseFloat(currentSellerData.productPrice).toFixed(0)}. Contact: {{ current_user.email }}`;
+                
+                // Disable button and show loading
+                sendNotificationBtn.disabled = true;
+                sendNotificationBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Sending...';
+                
+                fetch('/send_notification', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        recipient_id: currentSellerData.sellerId,
+                        product_id: currentSellerData.productId,
+                        message: message
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Show success message
+                        sendNotificationBtn.innerHTML = '<i class="bi bi-check-circle"></i> Notification Sent!';
+                        sendNotificationBtn.classList.remove('btn-success');
+                        sendNotificationBtn.classList.add('btn-success');
+                        
+                        // Show success alert
+                        const alertDiv = document.createElement('div');
+                        alertDiv.className = 'alert alert-success alert-dismissible fade show mt-3';
+                        alertDiv.innerHTML = `
+                            <i class="bi bi-check-circle"></i> Notification sent successfully to ${currentSellerData.sellerName}!
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        `;
+                        document.querySelector('.modal-body').appendChild(alertDiv);
+                        
+                        // Reset button after 3 seconds
+                        setTimeout(() => {
+                            sendNotificationBtn.innerHTML = '<i class="bi bi-bell"></i> Send Interest Notification';
+                            sendNotificationBtn.disabled = false;
+                            sendNotificationBtn.classList.remove('btn-success');
+                            sendNotificationBtn.classList.add('btn-success');
+                        }, 3000);
+                    } else {
+                        // Show error message
+                        alert('Error: ' + (data.error || 'Failed to send notification'));
+                        sendNotificationBtn.innerHTML = '<i class="bi bi-bell"></i> Send Interest Notification';
+                        sendNotificationBtn.disabled = false;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error sending notification. Please try again.');
+                    sendNotificationBtn.innerHTML = '<i class="bi bi-bell"></i> Send Interest Notification';
+                    sendNotificationBtn.disabled = false;
+                });
+            });
+        }
+        {% endif %}
+    });
+</script>
+{% endblock %}

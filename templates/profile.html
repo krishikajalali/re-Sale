@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - Re:Sale{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="row">
+        <!-- Profile Information -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="bi bi-person-circle text-primary" style="font-size: 4rem;"></i>
+                    </div>
+                    <h4>{{ current_user.name }}</h4>
+                    <p class="text-muted mb-1">{{ current_user.course }}</p>
+                    <p class="text-muted mb-1">{{ current_user.department }}</p>
+                    <p class="text-muted mb-3">{{ current_user.year }}</p>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="bi bi-envelope"></i> {{ current_user.email }}
+                        </small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="bi bi-telephone"></i> {{ current_user.phone_number }}
+                        </small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">
+                            <i class="bi bi-hash"></i> {{ current_user.roll_no }}
+                        </small>
+                    </div>
+                    
+                    <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                        <i class="bi bi-pencil"></i> Edit Profile
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- User's Products -->
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3>My Listed Items</h3>
+                <a href="{{ url_for('add_product') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Add New Item
+                </a>
+            </div>
+            
+            {% if products %}
+                <div class="row">
+                    {% for product in products %}
+                        <div class="col-lg-6 mb-4">
+                            <div class="card">
+                                <div class="row g-0">
+                                    <div class="col-4">
+                                        {% if product.image_path %}
+                                            <img src="{{ url_for('static', filename=product.image_path) }}" 
+                                                 class="img-fluid rounded-start h-100" alt="{{ product.title }}" 
+                                                 style="object-fit: cover;">
+                                        {% else %}
+                                            <div class="bg-light d-flex align-items-center justify-content-center h-100 rounded-start">
+                                                <i class="bi bi-image text-muted"></i>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-8">
+                                        <div class="card-body">
+                                            <h6 class="card-title">{{ product.title }}</h6>
+                                            <p class="card-text small">{{ product.description }}</p>
+                                            
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <span class="badge bg-secondary small">{{ product.category.title() }}</span>
+                                                {% if product.is_sold %}
+                                                    <span class="badge bg-success">Sold</span>
+                                                {% else %}
+                                                    <span class="badge bg-primary">Available</span>
+                                                {% endif %}
+                                            </div>
+                                            
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <h6 class="text-primary mb-0">₹{{ "%.2f"|format(product.price) }}</h6>
+                                                <div class="btn-group btn-group-sm">
+                                                    <button class="btn btn-outline-primary btn-sm">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </button>
+                                                    {% if not product.is_sold %}
+                                                        <button class="btn btn-outline-success btn-sm">
+                                                            <i class="bi bi-check"></i>
+                                                        </button>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-box-seam text-muted" style="font-size: 3rem;"></i>
+                    <h4 class="mt-3 text-muted">No items listed yet</h4>
+                    <p class="text-muted">Start selling by adding your first item!</p>
+                    <a href="{{ url_for('add_product') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> List Your First Item
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label for="editName" class="form-label">Name</label>
+                        <input type="text" class="form-control" id="editName" value="{{ current_user.name }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="editCourse" class="form-label">Course</label>
+                        <input type="text" class="form-control" id="editCourse" value="{{ current_user.course }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="editYear" class="form-label">Year</label>
+                        <select class="form-select" id="editYear">
+                            <option value="1st Year" {% if current_user.year == '1st Year' %}selected{% endif %}>1st Year</option>
+                            <option value="2nd Year" {% if current_user.year == '2nd Year' %}selected{% endif %}>2nd Year</option>
+                            <option value="3rd Year" {% if current_user.year == '3rd Year' %}selected{% endif %}>3rd Year</option>
+                            <option value="4th Year" {% if current_user.year == '4th Year' %}selected{% endif %}>4th Year</option>
+                            <option value="Graduate" {% if current_user.year == 'Graduate' %}selected{% endif %}>Graduate</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
